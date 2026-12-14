@@ -6,6 +6,8 @@ Designed and built by **Devlix** with plain HTML, CSS and JavaScript, using [GSA
 
 > This is an unofficial, independent educational project. It is not made by, affiliated with or endorsed by Anthropic. The demo conversation, the weather and the token numbers are made up for illustration. Facts are checked against the official docs linked at the bottom of the page.
 
+**Live:** https://divine-felix.github.io/inside-the-reply/
+
 ## Run it locally
 
 No build step. Any static server works:
@@ -14,6 +16,10 @@ No build step. Any static server works:
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
+
+## Updating the live site
+
+GitHub Pages serves the `gh-pages` branch. After committing to `main`, run `git push origin main:gh-pages` to update the live page. (Or, in the repo's Settings > Pages, switch the source to `main` and delete `gh-pages`.)
 
 ## Files
 
