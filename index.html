@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside the Reply · What happens when you message Claude</title>
+  <meta name="claude:search" content="A scroll-driven explainer website about what happens when you send a message to an AI assistant. Scrolling plays an animation that follows one message through tokens, the context window, the model, thinking, tool use, MCP and streaming, then back to a laptop chat. Dark plum design, like an Apple-style product story page.">
+  <meta name="description" content="A scroll-driven explainer: follow one message from your keyboard through tokens, the context window, the model, tools and MCP, and back to your screen. An unofficial educational project by Devlix.">
+  <meta property="og:title" content="Inside the Reply">
+  <meta property="og:description" content="Scroll to follow one message through tokens, the context window, tools, MCP and back.">
+  <meta name="theme-color" content="#1a0f1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/lenis.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#text-version">Skip to the text version</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Inside the Reply, back to top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Inside the Reply</span>
+    </a>
+    <nav class="chapters" aria-label="Chapters">
+      <ol id="chapter-nav"></ol>
+    </nav>
+    <button class="mode-toggle" id="mode-toggle" type="button" aria-pressed="false">Text version</button>
+  </header>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+  <main id="top">
+    <!-- The pinned "film". Everything inside .stage is driven by one scroll timeline. -->
+    <section class="story" id="story" aria-label="Animated story. The same content is in the text version below.">
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="bg-glow"></div>
+        <div class="bg-grid"></div>
+
+        <!-- Hero title -->
+        <div class="hero" id="hero">
+          <p class="eyebrow">An explainer you scroll</p>
+          <h1>What really happens<br>after you press <em>Send</em>?</h1>
+          <p class="hero-sub">Follow one message to Claude, from your keyboard, through tokens, the model, tools and MCP, and back to your screen.</p>
+          <div class="scroll-cue"><span></span>Scroll to start</div>
+        </div>
+
+        <!-- The viewport that scenes are drawn into (scaled to fit by JS) -->
+        <div class="viewport" id="viewport">
+          <div class="world" id="world">
+
+            <!-- LAPTOP -->
+            <div class="laptop" id="laptop">
+              <div class="lid">
+                <div class="screen" id="screen">
+                  <div class="app">
+                    <div class="app-top"><i></i><i></i><i></i><span>New chat</span></div>
+                    <div class="thread" id="thread">
+                      <div class="bubble user" id="bubble-user"></div>
+                      <div class="bubble ai" id="bubble-ai"><span class="ai-dot"></span><span id="ai-text"></span></div>
+                    </div>
+                    <div class="composer">
+                      <div class="input"><span id="typed"></span><span class="caret" id="caret"></span><span class="placeholder" id="placeholder">Message Claude…</span></div>
+                      <div class="send" id="send-btn"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+                    </div>
+                  </div>
+                  <div class="portal" id="portal"></div>
+                </div>
+              </div>
+              <div class="base"><span></span></div>
+            </div>
+
+            <!-- INSIDE: scenes -->
+            <div class="inside" id="inside">
+
+              <!-- Tokens -->
+              <div class="scene" id="s-tokens">
+                <div class="sentence" id="sentence"></div>
+                <div class="token-row" id="token-row"></div>
+                <p class="scene-note mono">Token IDs here are made up for illustration.</p>
+              </div>
+
+              <!-- Context window -->
+              <div class="scene" id="s-context">
+                <div class="ctx-head">
+                  <span class="mono">context window</span>
+                  <span class="ctx-count mono"><b id="ctx-count">0</b> / 1,000,000 tokens</span>
+                </div>
+                <div class="tray" id="tray">
+                  <div class="seg seg-sys" style="--w:14%"><span>System prompt</span></div>
+                  <div class="seg seg-hist" style="--w:18%"><span>Earlier messages</span></div>
+                  <div class="seg seg-tools" style="--w:12%"><span>Tool definitions</span></div>
+                  <div class="seg seg-msg" style="--w:10%"><span>Your message</span></div>
+                  <div class="seg seg-out" style="--w:22%"><span>Thinking + reply</span></div>
+                  <div class="seg seg-free"><span>Room left</span></div>
+                </div>
+                <div class="tray-ticks mono"><span>0</span><span>250K</span><span>500K</span><span>750K</span><span>1M</span></div>
+              </div>
+
+              <!-- Model -->
+              <div class="scene" id="s-model">
+                <svg class="net" id="net" viewBox="0 0 900 460" preserveAspectRatio="xMidYMid meet"></svg>
+                <div class="predict" id="predict">
+                  <span class="mono">next token?</span>
+                  <div class="cands">
+                    <div class="cand"><b>Light</b><i style="--p:.62"></i><em>62%</em></div>
+                    <div class="cand"><b>Lagos</b><i style="--p:.21"></i><em>21%</em></div>
+                    <div class="cand"><b>Today</b><i style="--p:.11"></i><em>11%</em></div>
+                  </div>
+                  <p class="mono tiny">Illustrative numbers</p>
+                </div>
+              </div>
+
+              <!-- Thinking -->
+              <div class="scene" id="s-think">
+                <div class="think-card">
+                  <div class="think-head"><span class="spark"></span><span class="mono">thinking</span></div>
+                  <p class="think-line">They want today's weather for Lagos.</p>
+                  <p class="think-line">I don't know live weather from training data.</p>
+                  <p class="think-line">I have a weather tool. I should ask for it.</p>
+                  <p class="think-line">Then decide on the umbrella from the forecast.</p>
+                </div>
+              </div>
+
+              <!-- Tools -->
+              <div class="scene" id="s-tools">
+                <div class="node core" id="tool-core"><span class="core-ring"></span><b>Claude</b><small>the model</small></div>
+                <div class="node app-node" id="tool-app"><b>Your app</b><small>runs the tool</small></div>
+                <div class="node api-node" id="tool-api"><b>Weather service</b><small>any API or code</small></div>
+                <svg class="wires" viewBox="0 0 1200 760" preserveAspectRatio="none">
+                  <path id="wire-a" d="M330 380 C 450 380, 480 380, 560 380"/>
+                  <path id="wire-b" d="M760 380 C 840 380, 860 380, 930 380"/>
+                </svg>
+                <pre class="packet mono" id="pkt-use">{
+  "type": "tool_use",
+  "name": "get_weather",
+  "input": { "city": "Lagos" }
+}</pre>
+                <pre class="packet mono result" id="pkt-result">{
+  "type": "tool_result",
+  "content": "Light rain after 2pm, 27°C"
+}</pre>
+                <div class="stop-reason mono" id="stop-reason">stop_reason: "tool_use"</div>
+              </div>
+
+              <!-- MCP -->
+              <div class="scene" id="s-mcp">
+                <div class="host" id="mcp-host">
+                  <span class="mono host-label">MCP host · the AI app</span>
+                  <div class="clients">
+                    <span class="client">client</span><span class="client">client</span><span class="client">client</span><span class="client">client</span>
+                  </div>
+                </div>
+                <svg class="cables" viewBox="0 0 1200 760" preserveAspectRatio="none" id="cables">
+                  <path d="M470 300 C 470 180, 250 200, 200 120"/>
+                  <path d="M560 300 C 560 170, 520 140, 500 90"/>
+                  <path d="M640 300 C 640 170, 690 140, 710 90"/>
+                  <path d="M730 300 C 730 180, 960 200, 1000 120"/>
+                </svg>
+                <div class="server s1"><b>Weather</b><small>server</small></div>
+                <div class="server s2"><b>Files</b><small>server</small></div>
+                <div class="server s3"><b>Calendar</b><small>server</small></div>
+                <div class="server s4"><b>Database</b><small>server</small></div>
+                <div class="prims">
+                  <div class="prim"><b>Tools</b><span>actions the model can ask for</span></div>
+                  <div class="prim"><b>Resources</b><span>data to read, like files or records</span></div>
+                  <div class="prim"><b>Prompts</b><span>reusable templates</span></div>
+                </div>
+                <div class="usbc mono" id="usbc">one standard plug · JSON-RPC 2.0</div>
+              </div>
+
+              <!-- Features -->
+              <div class="scene" id="s-features">
+                <div class="feat-grid">
+                  <div class="feat"><span class="ic">◐</span><b>Vision</b><small>reads images you send</small></div>
+                  <div class="feat"><span class="ic">▤</span><b>PDFs</b><small>text, charts and tables</small></div>
+                  <div class="feat"><span class="ic">⌕</span><b>Web search</b><small>current information</small></div>
+                  <div class="feat"><span class="ic">❯_</span><b>Code execution</b><small>runs code in a sandbox</small></div>
+                  <div class="feat"><span class="ic">❝</span><b>Citations</b><small>points to its sources</small></div>
+                  <div class="feat"><span class="ic">{ }</span><b>Structured outputs</b><small>JSON that fits a schema</small></div>
+                  <div class="feat"><span class="ic">↺</span><b>Prompt caching</b><small>reuses a repeated prefix</small></div>
+                  <div class="feat"><span class="ic">✦</span><b>Memory tool</b><small>notes across conversations</small></div>
+                </div>
+              </div>
+
+              <!-- Streaming -->
+              <div class="scene" id="s-stream">
+                <div class="stream-out" id="stream-out"></div>
+                <div class="events mono" id="events">
+                  <span>message_start</span>
+                  <span>content_block_start</span>
+                  <span>content_block_delta</span>
+                  <span>content_block_delta</span>
+                  <span>content_block_delta</span>
+                  <span>content_block_stop</span>
+                  <span>message_delta</span>
+                  <span>message_stop</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Captions (one per chapter). Also used as the text version. -->
+        <div class="captions" id="captions"></div>
+
+        <!-- Finale -->
+        <div class="finale" id="finale">
+          <p class="eyebrow">That's the whole trip</p>
+          <h2>Every reply makes this journey.</h2>
+          <p>Type, tokenize, fill the context window, think, call tools, stream it back. Then it starts again with your next message.</p>
+        </div>
+      </div>
+      <div class="track" id="track"></div>
+    </section>
+
+    <!-- Text version: filled from the same chapter data, always present for screen readers and search engines -->
+    <section class="text-version" id="text-version" aria-labelledby="tv-title">
+      <div class="wrap">
+        <p class="eyebrow">Text version</p>
+        <h2 id="tv-title">The same story, without the animation</h2>
+        <ol class="tv-list" id="tv-list"></ol>
+      </div>
+    </section>
+
+    <section class="sources" aria-labelledby="src-title">
+      <div class="wrap">
+        <h2 id="src-title">Where these facts come from</h2>
+        <p>Everything here is simplified on purpose, but it is checked against the official documentation (read in December 2026):</p>
+        <ul>
+          <li><a href="https://platform.claude.com/docs/en/about-claude/glossary" rel="noopener">Glossary: tokens, context window, pretraining, RLHF</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows" rel="noopener">Context windows</a></li>
+          <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works" rel="noopener">How tool use works</a></li>
+          <li><a href="https://modelcontextprotocol.io/docs/getting-started/intro" rel="noopener">What is the Model Context Protocol?</a></li>
+          <li><a href="https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture" rel="noopener">MCP architecture overview</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/streaming" rel="noopener">Streaming messages</a></li>
+          <li><a href="https://platform.claude.com/docs/en/build-with-claude/overview" rel="noopener">Features overview</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong>Designed and built by Devlix.</strong> HTML, CSS and JavaScript with GSAP ScrollTrigger and Lenis.</p>
+      <p class="disclaimer">This is an unofficial, independent educational project. It is not made by, affiliated with or endorsed by Anthropic. Claude is a product of Anthropic. The demo conversation, the weather and the token numbers are made up for illustration.</p>
+    </div>
+  </footer>
+
+  <noscript><style>.story{display:none}.text-version{display:block}</style></noscript>
+  <script src="vendor/lenis.min.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="js/chapters.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
