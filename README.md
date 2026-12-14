@@ -19,7 +19,7 @@ python3 -m http.server 8000
 
 ## Updating the live site
 
-GitHub Pages serves the `gh-pages` branch. After committing to `main`, run `git push origin main:gh-pages` to update the live page. (Or, in the repo's Settings > Pages, switch the source to `main` and delete `gh-pages`.)
+GitHub Pages builds from the `main` branch (root folder). Push to `main` and the live page updates within a minute or two.
 
 ## Files
 
